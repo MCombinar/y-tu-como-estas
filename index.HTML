@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿Y tú cómo estás? — Marco Antonio Gálvez Estrada</title>
+  <style>
+    :root {
+      --color-bg: #fafafa;
+      --color-surface: #ffffff;
+      --color-text: #1a1a2e;
+      --color-text-secondary: #4a4a6a;
+      --color-text-muted: #8888a0;
+      --color-border: #e8e8f0;
+      --color-accent: #2d2d44;
+      --color-green: #2e7d32;
+      --color-yellow: #f9a825;
+      --color-red: #c62828;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+
+    /* Header */
+    .header { text-align: center; padding: 32px 0 24px; }
+    .header h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.5px; }
+    .header p { font-size: 15px; color: var(--color-text-secondary); max-width: 480px; margin: 0 auto; }
+    .header .author { margin-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+    .header .author strong { color: var(--color-text-secondary); font-weight: 500; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin: 24px 0 16px; overflow-x: auto; padding-bottom: 4px; }
+    .tab-btn {
+      flex: 1; min-width: 100px; padding: 10px 16px;
+      border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+      background: var(--color-surface); color: var(--color-text-muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { border-color: var(--color-text-secondary); color: var(--color-text-secondary); }
+    .tab-btn.active {
+      background: var(--color-accent); color: #fff; border-color: var(--color-accent);
+    }
+
+    /* Panels */
+    .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 12px;
+      box-shadow: var(--shadow); transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .card-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+    .card-title svg { width: 20px; height: 20px; color: var(--color-text-muted); flex-shrink: 0; }
+    .card-question { font-size: 13px; color: var(--color-text-muted); margin-bottom: 14px; padding-left: 30px; }
+
+    /* Semáforo buttons */
+    .sem-group { display: flex; gap: 8px; padding-left: 30px; flex-wrap: wrap; }
+    .sem-btn {
+      flex: 1; min-width: 100px; padding: 10px 12px;
+      border: 1.5px solid var(--color-border); border-radius: var(--radius-sm);
+      background: var(--color-surface); color: var(--color-text-muted);
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .sem-btn:hover { border-color: var(--color-text-secondary); color: var(--color-text-secondary); }
+    .sem-btn.selected-green { background: rgba(46,125,50,0.08); border-color: var(--color-green); color: var(--color-green); }
+    .sem-btn.selected-yellow { background: rgba(249,168,37,0.08); border-color: var(--color-yellow); color: #8a6d00; }
+    .sem-btn.selected-red { background: rgba(198,40,40,0.08); border-color: var(--color-red); color: var(--color-red); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot-green { background: var(--color-green); }
+    .dot-yellow { background: var(--color-yellow); }
+    .dot-red { background: var(--color-red); }
+
+    /* Summary */
+    .summary {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius); padding: 20px; margin-top: 20px;
+      box-shadow: var(--shadow); display: none;
+    }
+    .summary h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+    .bar-label { width: 70px; color: var(--color-text-muted); }
+    .bar-track { flex: 1; height: 8px; background: var(--color-bg); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+    .bar-fill.green { background: var(--color-green); }
+    .bar-fill.yellow { background: var(--color-yellow); }
+    .bar-fill.red { background: var(--color-red); }
+    .bar-count { width: 24px; text-align: right; font-weight: 600; }
+    .summary-text { font-size: 13px; color: var(--color-text-secondary); margin-top: 14px; line-height: 1.6; }
+
+    /* Contact */
+    .contact-grid { display: grid; gap: 12px; }
+    .contact-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 18px; }
+    .contact-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-text-muted); margin-bottom: 4px; }
+    .contact-card .value { font-size: 15px; font-weight: 600; color: var(--color-text); }
+    .contact-card .sub { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag { padding: 4px 12px; border-radius: 6px; background: var(--color-bg); font-size: 12px; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+
+    /* Form */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--color-text-muted); margin-bottom: 6px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm); background: var(--color-surface);
+      color: var(--color-text); font-size: 14px; font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--color-accent);
+    }
+    .btn-primary {
+      display: block; width: 100%; padding: 14px; border: none;
+      border-radius: var(--radius-sm); background: var(--color-accent); color: #fff;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      text-align: center; text-decoration: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      display: block; width: 100%; padding: 14px; border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text-secondary);
+      font-size: 15px; font-weight: 500; cursor: pointer;
+      text-align: center; text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover { border-color: var(--color-text-secondary); color: var(--color-text); }
+
+    /* Ebook section */
+    .ebook-preview { text-align: center; padding: 32px 20px; }
+    .ebook-cover {
+      width: 100px; height: 130px; margin: 0 auto 20px;
+      border: 2px solid var(--color-border); border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--color-bg);
+    }
+    .ebook-cover svg { width: 40px; height: 40px; color: var(--color-text-muted); }
+    .ebook-title { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+    .ebook-sub { font-size: 15px; color: var(--color-text-secondary); margin-bottom: 16px; }
+    .ebook-desc { font-size: 14px; color: var(--color-text-muted); max-width: 480px; margin: 0 auto 24px; line-height: 1.7; text-align: left; }
+    .ebook-features { text-align: left; max-width: 480px; margin: 0 auto 24px; }
+    .ebook-features li { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 8px; list-style: none; padding-left: 20px; position: relative; }
+    .ebook-features li::before { content: "✓"; position: absolute; left: 0; color: var(--color-green); font-weight: 600; }
+
+    .number-display {
+      background: var(--color-bg); border: 1.5px dashed var(--color-border);
+      border-radius: var(--radius-sm); padding: 12px 16px;
+      font-size: 18px; font-weight: 600; text-align: center;
+      color: var(--color-text); letter-spacing: 1px;
+      margin-bottom: 12px; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .number-display:hover { border-color: var(--color-text-secondary); background: #f5f5f8; }
+    .copy-hint { font-size: 11px; color: var(--color-text-muted); text-align: center; margin-top: -8px; margin-bottom: 12px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--color-accent); color: #fff; padding: 12px 24px;
+      border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15); opacity: 0;
+      transition: all 0.3s ease; pointer-events: none; z-index: 1000;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Footer */
+    .footer { text-align: center; padding: 40px 0 24px; font-size: 12px; color: var(--color-text-muted); }
+    .footer a { color: var(--color-text-secondary); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .header h1 { font-size: 22px; }
+      .sem-group { padding-left: 0; }
+      .card-question { padding-left: 0; }
+      .tabs { gap: 6px; }
+      .tab-btn { min-width: 80px; padding: 8px 12px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+      <h1>¿Y tú cómo estás?</h1>
+      <p>El bienestar no es un destino. Es una conversación que comienzas contigo.</p>
+      <div class="author">
+        <strong>Marco Antonio Gálvez Estrada</strong><br>
+        Consultor en Desarrollo Humano & Creador de Historias Extraordinarias<br>
+        Tel. / WhatsApp: <a href="tel:+525522685235" style="color:var(--color-text-secondary);">55 2268 5235</a>
+      </div>
+    </header>
+
+    <!-- TABS -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="semaforo">Semáforo</button>
+      <button class="tab-btn" data-tab="contacto">Contacto</button>
+      <button class="tab-btn" data-tab="ebook">Ebook</button>
+    </nav>
+
+    <!-- SEMAFORO PANEL -->
+    <section id="panel-semaforo" class="tab-panel active">
+      <p style="font-size:13px;color:var(--color-text-muted);margin-bottom:16px;text-align:center;">
+        Evalúa cada área. Sin juzgarte. Solo para conocerte.
+      </p>
+      <div id="puentes-container"></div>
+      <div id="summary" class="summary">
+        <h3>Tu resumen del bienestar</h3>
+        <div id="bars"></div>
+        <p id="summary-text" class="summary-text"></p>
+      </div>
+    </section>
+
+    <!-- CONTACTO PANEL -->
+    <section id="panel-contacto" class="tab-panel">
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="label">Nombre</div>
+          <div class="value">Marco Antonio Gálvez Estrada</div>
+          <div class="sub">Consultor en Desarrollo Humano & Creador de Historias Extraordinarias</div>
+        </div>
+
+        <div class="contact-card">
+          <div class="label">Tel. / WhatsApp</div>
+          <div class="value">55 2268 5235</div>
+          <div class="sub">Disponible para ti. Escríbeme cuando lo necesites.</div>
+        </div>
+
+        <div class="contact-card">
+          <div class="label">Servicios</div>
+          <div class="tags">
+            <span class="tag">Terapia</span>
+            <span class="tag">Cursos</span>
+            <span class="tag">Asesoría</span>
+            <span class="tag">Desarrollo Humano</span>
+            <span class="tag">Coaching</span>
+            <span class="tag">Facilitación</span>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="label">Escríbeme por WhatsApp</div>
+          <p style="font-size:13px;color:var(--color-text-muted);margin-bottom:14px;">
+            Completa tu información y genera tu mensaje directo. Nada se guarda en ningún servidor.
+          </p>
+          <div class="form-group">
+            <label for="w-nombre">¿Cómo te gusta que te llamen?</label>
+            <input type="text" id="w-nombre" placeholder="Tu nombre">
+          </div>
+          <div class="form-group">
+            <label for="w-telefono">Tu teléfono (para generar el enlace)</label>
+            <input type="tel" id="w-telefono" placeholder="Ej. 5512345678">
+          </div>
+          <div class="form-group">
+            <label for="w-mensaje">Tu mensaje</label>
+            <textarea id="w-mensaje" rows="3" placeholder="¿En qué puedo ayudarte?"></textarea>
+          </div>
+          <a id="w-link" href="#" class="btn-primary" target="_blank" rel="noopener" style="pointer-events:none;opacity:0.5;">
+            Abrir WhatsApp
+          </a>
+          <p style="font-size:11px;color:var(--color-text-muted);text-align:center;margin-top:10px;">
+            ¿El enlace no funciona? También puedes copiar el número y escribirme directamente.
+          </p>
+          <div class="number-display" id="copy-number" onclick="copyNumber()">55 2268 5235</div>
+          <p class="copy-hint">Toca el número para copiarlo al portapapeles</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- EBOOK PANEL -->
+    <section id="panel-ebook" class="tab-panel">
+      <div class="ebook-preview">
+        <div class="ebook-cover">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </div>
+        <div class="ebook-title">¿Y tú cómo estás?</div>
+        <div class="ebook-sub">52 conversaciones para recuperar el bienestar</div>
+        <div class="ebook-desc">
+          Esta no es una guía de autoayuda convencional. No encontrarás fórmulas mágicas ni promesas de transformación instantánea. Lo que sí encontrarás son <strong>52 semanas de preguntas honestas, ejercicios prácticos y microacciones</strong> diseñadas para que tomes el control de tu bienestar, un pequeño paso a la vez.
+          <br><br>
+          Cada semana aborda un tema diferente con una estructura clara: una pregunta de reflexión, una breve explicación psicoeducativa, un ejercicio práctico de cinco minutos, una frase para recordar y un pequeño reto para la semana.
+          <br><br>
+          No necesitas hacer todo perfectamente. La regla del 1% dice: <em>solo mejora un uno por ciento hoy.</em>
+        </div>
+        <ul class="ebook-features">
+          <li>52 temas, uno por cada semana del año</li>
+          <li>Ejercicios prácticos de 5 minutos</li>
+          <li>Enfoque en los 8 puentes del bienestar</li>
+          <li>Sin juzgamentos, solo conversación honesta</li>
+          <li>Formato flexible: lectura, práctica y reflexión</li>
+        </ul>
+        <p style="font-size:14px;color:var(--color-text-secondary);margin-bottom:16px;max-width:480px;margin-left:auto;margin-right:auto;">
+          ¿Te interesa recibirlo? Escríbeme por WhatsApp y te lo envío con gusto.
+        </p>
+        <a id="ebook-wa" href="#" class="btn-primary" style="max-width:320px;margin:0 auto 12px;" target="_blank" rel="noopener">
+          Solicitar por WhatsApp
+        </a>
+        <div class="number-display" id="copy-number2" onclick="copyNumber2()">55 2268 5235</div>
+        <p class="copy-hint">Toca el número para copiarlo</p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>© 2026 Marco Antonio Gálvez Estrada — EL PUENTE</p>
+      <p style="margin-top:4px;">
+        <a href="https://wa.me/5215522685235" target="_blank" rel="noopener">WhatsApp</a> · 
+        <a href="tel:+525522685235">Llamar</a>
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">Número copiado al portapapeles</div>
+
+  <script>
+    // ===== PUENTES DATA =====
+    const puentes = [
+      { id: 'mental', nombre: 'Bienestar Mental', pregunta: '¿Qué pensamiento ha ocupado más espacio en mi mente esta semana? ¿Estoy alimentando esperanza o preocupación?', icono: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z' },
+      { id: 'emocional', nombre: 'Bienestar Emocional', pregunta: '¿Qué emoción necesita ser escuchada hoy? ¿Estoy sintiendo o solo sobreviviendo?', icono: 'M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z' },
+      { id: 'fisico', nombre: 'Bienestar Físico', pregunta: '¿Cómo está hablando mi cuerpo? ¿Estoy descansando lo suficiente?', icono: 'M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z' },
+      { id: 'relacional', nombre: 'Bienestar Relacional', pregunta: '¿Con quién puedo ser yo mismo? ¿Hace cuánto no abrazo a alguien?', icono: 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z' },
+      { id: 'espiritual', nombre: 'Bienestar Espiritual', pregunta: '¿Qué le da sentido a mi vida? ¿Qué me inspira a seguir?', icono: 'M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z' },
+      { id: 'profesional', nombre: 'Bienestar Profesional', pregunta: '¿Mi trabajo me acerca a quien quiero ser? ¿Estoy creciendo o solo cumpliendo?', icono: 'M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 4.154V5.25a2.25 2.25 0 00-2.25-2.25h-9a2.25 2.25 0 00-2.25 2.25v6.365a2.18 2.18 0 00.75 1.661m13.5 0V19.5a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25V12.54m13.5 0a48.114 48.114 0 00-3.413-.387m0 0a48.114 48.114 0 01-3.413-.387m0 0a48.114 48.114 0 00-3.413-.387M12 12h.008v.008H12V12z' },
+      { id: 'financiero', nombre: 'Bienestar Financiero', pregunta: '¿El dinero trabaja para mis valores? ¿Estoy gastando por necesidad o por emoción?', icono: 'M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+      { id: 'entorno', nombre: 'Bienestar con el Entorno', pregunta: '¿Mi espacio me transmite calma? ¿Estoy cuidando el lugar donde vivo?', icono: 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25' }
+    ];
+
+    const estados = {};
+    puentes.forEach(p => estados[p.id] = null);
+
+    // Render puentes
+    const container = document.getElementById('puentes-container');
+    puentes.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="${p.icono}"/>
+          </svg>
+          ${p.nombre}
+        </div>
+        <div class="card-question">${p.pregunta}</div>
+        <div class="sem-group">
+          <button class="sem-btn" data-id="${p.id}" data-val="verde">
+            <span class="dot dot-green"></span> Estoy bien
+          </button>
+          <button class="sem-btn" data-id="${p.id}" data-val="amarillo">
+            <span class="dot dot-yellow"></span> Necesito atención
+          </button>
+          <button class="sem-btn" data-id="${p.id}" data-val="rojo">
+            <span class="dot dot-red"></span> Necesito ayuda
+          </button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    // Semáforo interaction
+    container.addEventListener('click', function(e) {
+      const btn = e.target.closest('.sem-btn');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const val = btn.dataset.val;
+      estados[id] = val;
+
+      const card = btn.closest('.card');
+      card.querySelectorAll('.sem-btn').forEach(b => {
+        b.classList.remove('selected-green', 'selected-yellow', 'selected-red');
+      });
+      btn.classList.add('selected-' + val);
+
+      updateSummary();
+    });
+
+    function updateSummary() {
+      const vals = Object.values(estados).filter(v => v);
+      const summary = document.getElementById('summary');
+      if (vals.length === 0) {
+        summary.style.display = 'none';
+        return;
+      }
+      const verde = vals.filter(v => v === 'verde').length;
+      const amarillo = vals.filter(v => v === 'amarillo').length;
+      const rojo = vals.filter(v => v === 'rojo').length;
+      const total = vals.length;
+
+      document.getElementById('bars').innerHTML = `
+        <div class="bar-row">
+          <span class="bar-label">Bien</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:${(verde/total*100)||0}%"></div></div>
+          <span class="bar-count">${verde}</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Atención</span>
+          <div class="bar-track"><div class="bar-fill yellow" style="width:${(amarillo/total*100)||0}%"></div></div>
+          <span class="bar-count">${amarillo}</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Ayuda</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:${(rojo/total*100)||0}%"></div></div>
+          <span class="bar-count">${rojo}</span>
+        </div>
+      `;
+
+      let msg = '';
+      if (rojo > 0) {
+        msg = `Has identificado ${rojo} área${rojo>1?'s':''} que necesitan atención. Eso ya es un gran paso. El semáforo no juzga, ilumina.`;
+      } else if (amarillo > 0) {
+        msg = `Hay ${amarillo} área${amarillo>1?'s':''} en proceso. La regla del 1% dice: mejora un poco hoy. Un vaso de agua, cinco minutos de respiración.`;
+      } else if (verde === 8) {
+        msg = 'Todas las luces en verde. Celebra este momento. El bienestar también se disfruta.';
+      } else {
+        msg = 'Sigue explorando las áreas que faltan. Cada respuesta es una conversación contigo.';
+      }
+      document.getElementById('summary-text').textContent = msg;
+      summary.style.display = 'block';
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('panel-' + this.dataset.tab).classList.add('active');
+      });
+    });
+
+    // WhatsApp link builder - uses api.whatsapp.com (more reliable than wa.me)
+    function updateWALink() {
+      const nombre = document.getElementById('w-nombre').value.trim();
+      const tel = document.getElementById('w-telefono').value.trim();
+      const msg = document.getElementById('w-mensaje').value.trim();
+      const link = document.getElementById('w-link');
+
+      if (tel && tel.length >= 8) {
+        const cleanTel = tel.replace(/\D/g, '');
+        let text = '';
+        if (nombre) text += `Hola, soy ${nombre}. `;
+        if (msg) text += msg;
+        else text += 'Me interesa saber más sobre tus servicios.';
+
+        // Use api.whatsapp.com - more reliable for non-contacts
+        link.href = `https://api.whatsapp.com/send?phone=5215522685235&text=${encodeURIComponent(text)}`;
+        link.style.pointerEvents = 'auto';
+        link.style.opacity = '1';
+        link.textContent = nombre ? `Enviar mensaje a Marco` : 'Abrir WhatsApp';
+      } else {
+        link.href = '#';
+        link.style.pointerEvents = 'none';
+        link.style.opacity = '0.5';
+        link.textContent = 'Abrir WhatsApp';
+      }
+    }
+    ['input','keyup','change'].forEach(evt => {
+      document.getElementById('w-nombre').addEventListener(evt, updateWALink);
+      document.getElementById('w-telefono').addEventListener(evt, updateWALink);
+      document.getElementById('w-mensaje').addEventListener(evt, updateWALink);
+    });
+
+    // Ebook WhatsApp link (pre-filled message)
+    const ebookMsg = encodeURIComponent("Hola Marco, vi tu web y me interesa recibir el ebook '¿Y tú cómo estás?' Gracias.");
+    document.getElementById('ebook-wa').href = `https://api.whatsapp.com/send?phone=5215522685235&text=${ebookMsg}`;
+
+    // Copy number to clipboard
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function copyNumber() {
+      navigator.clipboard.writeText('5522685235').then(() => {
+        showToast('Número copiado: 55 2268 5235');
+      }).catch(() => {
+        showToast('Copia manual: 55 2268 5235');
+      });
+    }
+    function copyNumber2() {
+      navigator.clipboard.writeText('5522685235').then(() => {
+        showToast('Número copiado: 55 2268 5235');
+      }).catch(() => {
+        showToast('Copia manual: 55 2268 5235');
+      });
+    }
+  </script>
+</body>
+</html>
